@@ -1,0 +1,12 @@
+fastrak_driver:
+  ros__parameters:
+    serial_port: /dev/ttyACM0
+    baud_rate: 115200
+    command_rate_hz: 20.0
+    cmd_timeout_s: 0.25
+    # ALPHA VALUE. Measure actual drive-wheel center-to-center track.
+    track_width_m: 1.20
+    # First rolling tests intentionally very slow.
+    max_wheel_mps: 0.25
+    max_linear_mps: 0.20
+    max_angular_rps: 0.30
