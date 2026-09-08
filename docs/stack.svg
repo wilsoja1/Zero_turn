@@ -1,0 +1,203 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1234" width="1120" height="1234" role="img" aria-label="FasTrak robot driver alpha stack, from the mower up to the autonomy planner">
+<title>FasTrak robot driver — alpha stack, ground up</title>
+<style>
+  .bg   { fill: #FAF9F7; }
+  .band { stroke: #E2DED7; stroke-width: 1; }
+  .chip { fill: #FFFFFF; stroke: #DAD5CD; stroke-width: 1; }
+  .safe { fill: #FEF6EE; stroke: #E8C4A0; stroke-width: 1; }
+  .todo { fill: #FFFFFF; stroke: #C9C4BC; stroke-width: 1; stroke-dasharray: 5 4; }
+  text  { font-family: ui-sans-serif, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  .h1   { font-size: 25px; font-weight: 700; fill: #16181D; }
+  .h2   { font-size: 13.5px; fill: #6B7280; }
+  .lyr  { font-size: 13px; font-weight: 700; fill: #4B5563; text-anchor: end; }
+  .lyrn { font-size: 11px; fill: #9CA3AF; text-anchor: end; }
+  .name { font-size: 13.5px; font-weight: 600; fill: #1F2328; }
+  .det  { font-size: 11px; fill: #6B7280; }
+  .sname{ font-size: 12.5px; font-weight: 600; fill: #9A4A0B; }
+  .sdet { font-size: 10.5px; fill: #A9714A; }
+  .tname{ font-size: 13px; font-weight: 600; fill: #7C8189; }
+  .tdet { font-size: 11px; fill: #9CA3AF; }
+  .pill { font-size: 11.5px; font-weight: 600; fill: #374151; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .rail { font-size: 11.5px; font-weight: 600; fill: #6B7280; letter-spacing: .06em; }
+</style>
+
+<rect class="bg" x="0" y="0" width="1120" height="1234"/>
+
+<text class="h1" x="24" y="44">FasTrak robot driver — alpha stack</text>
+<text class="h2" x="24" y="70">Ground up: the mower at the bottom, the planner at the top. Solid = built and tested today.</text>
+<text class="h2" x="24" y="90">Dashed = not built yet. Amber = an independent layer that can stop the machine.</text>
+
+<defs>
+  <marker id="down" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 1 L5 9 L9 1" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round"/>
+  </marker>
+  <marker id="up" viewBox="0 0 10 10" refX="5" refY="1" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M1 9 L5 1 L9 9" fill="none" stroke="#9CA3AF" stroke-width="1.6" stroke-linecap="round"/>
+  </marker>
+</defs>
+
+<!-- ============ layer 7 : autonomy ============ -->
+<rect class="band" x="166" y="112" width="820" height="92" rx="10" fill="#F1F0F4"/>
+<text class="lyr"  x="148" y="152">Autonomy</text>
+<text class="lyrn" x="148" y="169">layer 7 · external</text>
+<rect class="todo" x="186" y="132" width="392" height="52" rx="7"/>
+<text class="tname" x="202" y="155">MowgliNext / Nav2</text>
+<text class="tdet"  x="202" y="172">separate project — plans where the mower goes</text>
+<text class="pill mono" x="606" y="155">/cmd_vel</text>
+<text class="det"  x="606" y="172">geometry_msgs/Twist — the only motion input</text>
+
+<!-- ============ layer 6 : ROS 2 host ============ -->
+<rect class="band" x="166" y="220" width="820" height="170" rx="10" fill="#ECF1F8"/>
+<text class="lyr"  x="148" y="286">ROS 2 host</text>
+<text class="lyrn" x="148" y="303">layer 6 · laptop</text>
+<text class="lyrn" x="148" y="319">fastrak_control</text>
+
+<rect class="chip" x="186" y="240" width="250" height="56" rx="7"/>
+<text class="name mono" x="200" y="263">driver_node.py</text>
+<text class="det"  x="200" y="280">arm service · command timeout</text>
+<text class="det"  x="200" y="292" style="font-size:10.5px">· telemetry liveness watchdog</text>
+
+<rect class="chip" x="450" y="240" width="250" height="56" rx="7"/>
+<text class="name mono" x="464" y="263">mixer.py</text>
+<text class="det"  x="464" y="280">differential drive; saturation</text>
+<text class="det"  x="464" y="292" style="font-size:10.5px">preserves the commanded radius</text>
+
+<rect class="chip" x="714" y="240" width="250" height="56" rx="7"/>
+<text class="name mono" x="728" y="263">protocol.py</text>
+<text class="det"  x="728" y="280">14-byte frame + CRC-16/CCITT</text>
+<text class="det"  x="728" y="292" style="font-size:10.5px">resyncing stream scanner</text>
+
+<rect class="safe" x="186" y="308" width="382" height="30" rx="6"/>
+<text class="sname mono" x="200" y="328">/fastrak/arm</text>
+<text class="sdet" x="302" y="328">SetBool — refuses on a dead link</text>
+
+<rect class="chip" x="582" y="308" width="382" height="30" rx="6"/>
+<text class="name mono" x="596" y="328" style="font-size:12.5px">/fastrak/status</text>
+<text class="det" x="716" y="328">DiagnosticArray — machine-readable</text>
+
+<rect class="todo" x="186" y="348" width="778" height="30" rx="6"/>
+<text class="tname" x="200" y="368" style="font-size:12.5px">wheel odometry</text>
+<text class="tdet"  x="316" y="368">absent — /cmd_vel is a velocity interface driven open-loop; max_wheel_mps is a scale factor, not a speed</text>
+
+<!-- ============ layer 5 : link ============ -->
+<rect class="band" x="166" y="406" width="820" height="92" rx="10" fill="#F4F1EC"/>
+<text class="lyr"  x="148" y="446">Link</text>
+<text class="lyrn" x="148" y="463">layer 5</text>
+<rect class="chip" x="186" y="426" width="778" height="52" rx="7"/>
+<text class="name" x="200" y="449">USB serial — ST-LINK virtual COM port, 115200 baud</text>
+<text class="det"  x="200" y="467">down: drive frames at 20 Hz carrying FLAG_ARM      ·      up: telemetry at 10 Hz carrying armed / E-stop / watchdog</text>
+
+<!-- ============ layer 4 : MCU ============ -->
+<rect class="band" x="166" y="514" width="820" height="186" rx="10" fill="#EAF2EE"/>
+<text class="lyr"  x="148" y="590">MCU</text>
+<text class="lyrn" x="148" y="607">layer 4</text>
+<text class="lyrn" x="148" y="623">NUCLEO-G474RE</text>
+
+<rect class="chip" x="186" y="534" width="778" height="56" rx="7"/>
+<text class="name mono" x="200" y="557">control.cpp</text>
+<text class="det"  x="290" y="557">— arming state machine. Decides whether the mower may move at all; the host only decides where it goes.</text>
+<text class="det"  x="200" y="577">Latches armed only on an arm frame with both sides exactly neutral. Any fault disarms and snaps to neutral. Unit tested on the host.</text>
+
+<text class="lyrn" x="964" y="612" style="text-anchor:end; font-size:11px; fill:#9A4A0B;">five independent brakes</text>
+
+<rect class="safe" x="186" y="620" width="148" height="62" rx="7"/>
+<text class="sname" x="198" y="641">host watchdog</text>
+<text class="sdet"  x="198" y="657">250 ms without a</text>
+<text class="sdet"  x="198" y="671">valid frame, then neutral</text>
+
+<rect class="safe" x="344" y="620" width="148" height="62" rx="7"/>
+<text class="sname" x="356" y="641">E-stop input</text>
+<text class="sdet"  x="356" y="657">normally closed —</text>
+<text class="sdet"  x="356" y="671">a cut wire reads as stop</text>
+
+<rect class="safe" x="502" y="620" width="148" height="62" rx="7"/>
+<text class="sname" x="514" y="641">IWDG 100 ms</text>
+<text class="sdet"  x="514" y="657">watches the firmware</text>
+<text class="sdet"  x="514" y="671">itself, not just the host</text>
+
+<rect class="safe" x="660" y="620" width="148" height="62" rx="7"/>
+<text class="sname" x="672" y="641">slew limit</text>
+<text class="sdet"  x="672" y="657">800 counts/s — arming</text>
+<text class="sdet"  x="672" y="671">ramps, it never lurches</text>
+
+<rect class="safe" x="818" y="620" width="146" height="62" rx="7"/>
+<text class="sname" x="830" y="641">envelope clamp</text>
+<text class="sdet"  x="830" y="657">attach() bounds cap</text>
+<text class="sdet"  x="830" y="671">pulses in hardware</text>
+
+<!-- ============ layer 3 : actuation and power ============ -->
+<rect class="band" x="166" y="716" width="820" height="128" rx="10" fill="#FBF0E8"/>
+<text class="lyr"  x="148" y="774">Actuation</text>
+<text class="lyrn" x="148" y="791">layer 3 · power</text>
+
+<rect class="chip" x="186" y="736" width="250" height="56" rx="7"/>
+<text class="name" x="200" y="759">2 × goBILDA 25-2 servo</text>
+<text class="det"  x="200" y="776">~350 oz-in at 7.4 V, steel gears</text>
+
+<rect class="chip" x="450" y="736" width="250" height="56" rx="7"/>
+<text class="name" x="464" y="759">7.5 V / 10 A buck</text>
+<text class="det"  x="464" y="776">dedicated servo rail</text>
+
+<rect class="chip" x="714" y="736" width="250" height="56" rx="7"/>
+<text class="name" x="728" y="759">12 V battery, fused</text>
+<text class="det"  x="728" y="776">10–15 A fuse at the battery</text>
+
+<rect class="todo" x="186" y="804" width="778" height="28" rx="6"/>
+<text class="tdet" x="200" y="823">Servo current never passes through the Nucleo. No position feedback yet, so a jammed pushrod or stripped spline is invisible to software.</text>
+
+<!-- ============ layer 2 : mechanical ============ -->
+<rect class="band" x="166" y="860" width="820" height="128" rx="10" fill="#F0EEEA"/>
+<text class="lyr"  x="148" y="918">Mechanical</text>
+<text class="lyrn" x="148" y="935">layer 2 · removable</text>
+
+<rect class="chip" x="186" y="880" width="250" height="56" rx="7"/>
+<text class="name" x="200" y="903">ServoBlock + crank arm</text>
+<text class="det"  x="200" y="920">5–5.5 in at ±60°, clear of over-center</text>
+
+<rect class="chip" x="450" y="880" width="250" height="56" rx="7"/>
+<text class="name" x="464" y="903">Pushrod + rod ends</text>
+<text class="det"  x="464" y="920">quick-release pin at each handle</text>
+
+<rect class="chip" x="714" y="880" width="250" height="56" rx="7"/>
+<text class="name" x="728" y="903">Handle clamps</text>
+<text class="det"  x="728" y="920">rubber-lined, no drilling of OEM bars</text>
+
+<rect class="chip" x="186" y="948" width="778" height="28" rx="6"/>
+<text class="det" x="200" y="967">Seat-mounted, mechanically reversible, and attached at the operator hand position — nothing touches the hydraulics or the buried transmission linkage.</text>
+
+<!-- ============ layer 1 : the machine ============ -->
+<rect class="band" x="166" y="1004" width="820" height="120" rx="10" fill="#EAE7E2"/>
+<text class="lyr"  x="148" y="1058">Machine</text>
+<text class="lyrn" x="148" y="1075">layer 1 · ground</text>
+
+<rect class="chip" x="186" y="1024" width="250" height="56" rx="7"/>
+<text class="name" x="200" y="1047">Steering bars</text>
+<text class="det"  x="200" y="1064">driven where a human hand would hold them</text>
+
+<rect class="chip" x="450" y="1024" width="250" height="56" rx="7"/>
+<text class="name" x="464" y="1047">Dual Hydro-Gear ZT-3100</text>
+<text class="det"  x="464" y="1064">untouched — OEM hydro drives</text>
+
+<rect class="chip" x="714" y="1024" width="250" height="56" rx="7"/>
+<text class="name" x="728" y="1047">Hustler FasTrak 60 in</text>
+<text class="det"  x="728" y="1064">model 938720</text>
+
+<rect class="todo" x="186" y="1092" width="778" height="28" rx="6"/>
+<text class="tdet" x="200" y="1111">PTO / blades — out of scope for the alpha. A hardwired engine and PTO shutdown, independent of ROS, USB and the MCU, is still to be designed.</text>
+
+<!-- ============ flow rail ============ -->
+<line x1="1024" y1="118" x2="1024" y2="1118" stroke="#C7C2BA" stroke-width="1.4" marker-end="url(#down)"/>
+<line x1="1072" y1="1118" x2="1072" y2="118" stroke="#C7C2BA" stroke-width="1.4" marker-end="url(#up)"/>
+<text class="rail" x="1018" y="618" transform="rotate(-90 1018 618)" text-anchor="middle">COMMANDS DOWN</text>
+<text class="rail" x="1066" y="618" transform="rotate(-90 1066 618)" text-anchor="middle">TELEMETRY UP</text>
+
+<!-- ============ legend ============ -->
+<rect class="chip" x="166" y="1150" width="26" height="14" rx="3"/>
+<text class="det" x="200" y="1161">built and tested</text>
+<rect class="safe" x="316" y="1150" width="26" height="14" rx="3"/>
+<text class="det" x="350" y="1161">independent safety layer</text>
+<rect class="todo" x="522" y="1150" width="26" height="14" rx="3"/>
+<text class="det" x="556" y="1161">not built yet</text>
+<text class="det" x="690" y="1161" style="fill:#9CA3AF;">Every layer above the machine is removable. See docs/SAFETY.md.</text>
+</svg>

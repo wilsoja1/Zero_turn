@@ -15,38 +15,9 @@ Do not use this code for unattended mowing. Before any powered rolling test, ind
 
 ## Architecture
 
-```text
-MowgliNext / Nav2
-       |
-    /cmd_vel
-       |
-       v
-+------------------------+
-| ROS 2 laptop           |
-| fastrak_control        |
-| - diff-drive mixer     |
-| - command timeout      |
-| - explicit arm service |
-+-----------+------------+
-            | USB serial / ST-LINK VCP
-            v
-+------------------------+
-| NUCLEO-G474RE          |
-| - packet CRC           |
-| - 250 ms watchdog      |
-| - NC E-stop input      |
-| - neutral-on-fault     |
-+-----------+------------+
-            |
-        PWM 7.4 V
-        /       \
-       v         v
- left servo   right servo
-       |          |
-   pushrod     pushrod
-       |          |
- left bar     right bar
-```
+![The FasTrak alpha stack, from the mower up to the autonomy planner](docs/stack.svg)
+
+<sub>Source: [`docs/stack.svg`](docs/stack.svg) — edit the SVG directly.</sub>
 
 MowgliNext's autonomy stack can remain the high-level planner. This repo owns only the FasTrak-specific drive-by-wire boundary.
 

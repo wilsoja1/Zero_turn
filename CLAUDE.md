@@ -74,6 +74,9 @@ decision from the firmware up into the ROS node.
                                                        <- telemetry frames <-
 ```
 
+`docs/stack.svg` is the full ground-up picture (embedded in the README). It is hand-authored SVG,
+not generated — if you change a layer, a rate, or a safety mechanism, update the diagram too.
+
 ### The wire protocol is duplicated by hand
 
 `ros2_ws/src/fastrak_control/fastrak_control/protocol.py` and `firmware/include/protocol.h` are
