@@ -11,7 +11,7 @@
 | 1 | STM32 NUCLEO-G474RE | NUCLEO-G474RE | Safety/motion MCU, onboard ST-LINK/VCP |
 | 1 | Pololu 7.5 V 10 A buck regulator | D42V110F7 | Dedicated supply for both steering servos |
 | 1 | 22 mm latching mushroom E-stop, **2NC** | industrial 2NC type | One NC loop to MCU; reserve second NC loop for independent shutdown/safety relay |
-| 2 | 4–5 in crank arms | fabricate from aluminum/steel flat bar | Converts servo torque into low-force long travel |
+| 2 | 5–5.5 in crank arms | fabricate from aluminum/steel flat bar | Converts servo torque into low-force long travel; sized so the sweep stays near ±60° and clear of over-center — see [`MECHANICAL.md`](MECHANICAL.md) |
 | 2 | Adjustable pushrods | 1/4-28 or M6 rod + rod ends | Seat-mounted servo to hand-position clamp |
 | 4 | Metal rod ends / heim joints | matching pushrod thread | Angular misalignment without binding |
 | 2 | Quick-release pins | clevis/ball-lock style | Fast manual-mode disconnect |
@@ -35,7 +35,8 @@ Those come after the drive-by-wire alpha proves neutral, E-stop, geometry, and r
 At the hand position, measured full reverse to full forward travel is about 8–10 inches.
 
 With a 4.5 inch crank:
-- maximum chord is 9 inches;
+- maximum chord is 9 inches, but only at a full ±90° sweep, which sits exactly
+  at the over-center limit — prefer ~5.2–5.5 inches at ±60° for the same travel;
 - 25-2 torque servo at 7.4 V is roughly 21.9 lb-in stall torque;
 - idealized end force at a 4.5 inch crank is about 4.9 lbf.
 

@@ -1,3 +1,5 @@
+import pytest
+
 from fastrak_control.mixer import mix_twist
 
 
@@ -19,9 +21,28 @@ def test_saturation_preserves_ratio():
     assert cmd.right == 1000
 
 
-def test_bad_geometry():
-    try:
-        mix_twist(0.0, 0.0, 0.0, 1.0)
-        assert False
-    except ValueError:
-        pass
+def test_saturation_preserves_turn_radius():
+    """Scaling both wheels equally keeps the commanded curvature.
+
+    A per-wheel clamp would cut the corner instead of just slowing down, which
+    is the difference between arriving late and leaving the intended path.
+    """
+    unsaturated = mix_twist(0.10, 0.20, 1.0, 0.5)
+    saturated = mix_twist(1.00, 2.00, 1.0, 0.5)
+    assert saturated.left / saturated.right == pytest.approx(
+        unsaturated.left / unsaturated.right
+    )
+
+
+def test_zero_command_is_exactly_neutral():
+    cmd = mix_twist(0.0, 0.0, 1.2, 0.25)
+    assert cmd.left == 0
+    assert cmd.right == 0
+
+
+@pytest.mark.parametrize(
+    "track,max_wheel", [(0.0, 1.0), (-1.0, 1.0), (1.0, 0.0), (1.0, -1.0)]
+)
+def test_rejects_impossible_geometry(track, max_wheel):
+    with pytest.raises(ValueError):
+        mix_twist(0.0, 0.0, track, max_wheel)

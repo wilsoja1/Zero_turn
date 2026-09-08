@@ -1,6 +1,8 @@
 #pragma once
 
-#include <Arduino.h>
+// Deliberately free of Arduino dependencies so the host-side native test
+// environment can compile and exercise this header directly.
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 

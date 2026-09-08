@@ -4,6 +4,11 @@ fastrak_driver:
     baud_rate: 115200
     command_rate_hz: 20.0
     cmd_timeout_s: 0.25
+    # The firmware watches the host; this makes the host watch the firmware.
+    # A hung MCU keeps emitting its last servo pulse from the timer peripheral.
+    telemetry_timeout_s: 0.5
+    # Bounded so a stalled VCP cannot block the control timer callback.
+    serial_write_timeout_s: 0.05
     # ALPHA VALUE. Measure actual drive-wheel center-to-center track.
     track_width_m: 1.20
     # First rolling tests intentionally very slow.

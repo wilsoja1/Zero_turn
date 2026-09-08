@@ -36,6 +36,16 @@ It will only drive away from neutral when:
 - the packet is armed,
 - the MCU previously completed the neutral arming handshake.
 
+Motion away from neutral is slew limited; every path back to neutral is
+immediate. The decision logic lives in `firmware/src/control.cpp` with no
+Arduino dependencies, so it is unit tested on the host rather than only on the
+mower: `main.cpp` owns the serial port, the servos and the clock, and owns no
+decisions.
+
+An independent MCU watchdog (IWDG) covers the firmware itself. Servo pulses come
+from a hardware timer, so a hang would otherwise hold the last commanded pulse
+width rather than releasing it.
+
 ## Why not control the ZT-3100 directly?
 
 The alpha intentionally attaches at the operator hand position so the entire robot-driver assembly is:

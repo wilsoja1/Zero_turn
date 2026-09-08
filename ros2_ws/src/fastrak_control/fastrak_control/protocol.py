@@ -82,7 +82,14 @@ class FrameScanner:
         while True:
             idx = self._buf.find(MAGIC)
             if idx < 0:
-                self._buf.clear()
+                # A trailing partial magic may be the head of the next frame:
+                # discarding it costs the whole frame behind it when a read
+                # happens to split the stream mid-magic.
+                tail = len(MAGIC) - 1
+                if tail and self._buf[-tail:] == MAGIC[:tail]:
+                    del self._buf[:-tail]
+                else:
+                    self._buf.clear()
                 break
             if idx:
                 del self._buf[:idx]
