@@ -67,9 +67,23 @@ source install/setup.bash
 Tests run without a mower or a board attached:
 
 ```bash
-cd ros2_ws/src/fastrak_control && python3 -m pytest   # host: mixer + protocol
-cd firmware && pio test -e native                     # firmware control logic
+# From the repository root; first setup requires internet access.
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+export PLATFORMIO_CORE_DIR="$PWD/.venv/platformio-core"
+
+(cd ros2_ws/src/fastrak_control && python -m pytest)  # host: mixer + protocol
+pio test -d firmware -e native                       # firmware control logic
+pio run -d firmware -e nucleo_g474re                  # compile only; does not flash
 ```
+
+The driver integration tests run when ROS 2 is available and otherwise skip.
+They use a real ROS node and pyserial with a pseudo-terminal peer, including
+the arm service and velocity topic. They cover refusing to arm before MCU
+telemetry arrives and rejecting NaN velocity input. See [testing notes](docs/TESTING.md)
+for the isolated ROS environment, rerun commands, and outstanding findings.
+No automated test here validates physical servo motion or mower stopping.
 
 ## Bench bring-up — engine OFF
 

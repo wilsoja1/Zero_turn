@@ -46,3 +46,14 @@ def test_zero_command_is_exactly_neutral():
 def test_rejects_impossible_geometry(track, max_wheel):
     with pytest.raises(ValueError):
         mix_twist(0.0, 0.0, track, max_wheel)
+
+
+@pytest.mark.parametrize("linear, angular", [
+    (float("nan"), 0.0),
+    (0.0, float("nan")),
+    (float("inf"), 0.0),
+    (0.0, float("-inf")),
+])
+def test_non_finite_input_commands_zero(linear, angular):
+    cmd = mix_twist(linear, angular, 1.2, 0.25)
+    assert (cmd.left, cmd.right) == (0, 0)

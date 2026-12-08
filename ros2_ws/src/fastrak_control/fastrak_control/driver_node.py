@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import time
 
 import rclpy
@@ -101,6 +102,21 @@ class FasTrakDriver(Node):
     # ------------------------------------------------------------------ inputs
 
     def _on_twist(self, msg: Twist) -> None:
+        # NaN must be rejected before clamping: max/min compare False against
+        # NaN, so max(-m, min(m, nan)) returns +m -- full forward. A non-finite
+        # command is treated as an explicit stop rather than ignored, so it
+        # cannot leave an earlier motion command in force until the timeout.
+        if not (math.isfinite(msg.linear.x) and math.isfinite(msg.angular.z)):
+            self.get_logger().error(
+                f"non-finite /cmd_vel (linear.x={msg.linear.x}, angular.z={msg.angular.z}); "
+                "commanding zero",
+                throttle_duration_sec=1.0,
+            )
+            self._linear = 0.0
+            self._angular = 0.0
+            self._last_cmd_time = time.monotonic()
+            return
+
         # Clamp into local state rather than mutating the incoming message.
         self._linear = max(-self._max_linear, min(self._max_linear, msg.linear.x))
         self._angular = max(-self._max_angular, min(self._max_angular, msg.angular.z))
@@ -164,7 +180,10 @@ class FasTrakDriver(Node):
             self._scanner = FrameScanner()
             self._arm_requested = False
             self._mcu_armed = False
-            self._last_telemetry_time = now  # grace period before liveness applies
+            # Telemetry is fresh only once a real frame has arrived on *this*
+            # connection. Stamping `now` here would count as fresh telemetry and
+            # let /fastrak/arm succeed before the MCU had said anything.
+            self._last_telemetry_time = float("-inf")
             self._telemetry_ok = False
             self.get_logger().info(f"opened {self._port_name} at {self._baud}")
             return True
